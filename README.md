@@ -98,6 +98,13 @@ gh release create v0.4 build/DeviceBar.dmg --title "DeviceBar 0.4" --notes "..."
 Both scripts need Xcode (Swift 6 toolchain). For development you can also run `swift run`, and
 `swift test` runs the unit tests.
 
+## Development
+
+- [docs/development.md](docs/development.md): how the code is organised, adding an action, testing
+  (unit, fake adb, live devices, icon contact sheet), the release checklist.
+- [docs/android-plan.md](docs/android-plan.md): Android status and the planned phone-side helper.
+- [CHANGELOG.md](CHANGELOG.md): changes per version.
+
 ## Start at login
 
 System Settings › General › Login Items › click **+** under "Open at Login" and choose
