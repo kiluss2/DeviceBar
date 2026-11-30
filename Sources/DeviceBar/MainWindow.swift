@@ -7,16 +7,21 @@ struct MainWindow: View {
 
     var body: some View {
         Form {
-            Section("iPhone") {
+            Section("Device") {
                 Picker("Current device", selection: $store.selectedID) {
                     ForEach(store.devices) { device in
                         Text(device.menuTitle).tag(Optional(device.id))
                     }
                 }
                 HStack {
-                    Button("Copy Name, iOS and UDID", systemImage: "doc.on.doc", action: store.copyDeviceReference)
+                    Button("Copy Name, OS and ID", systemImage: "doc.on.doc", action: store.copyDeviceReference)
                     Button("Refresh Devices", systemImage: "arrow.clockwise") {
-                        Task { await store.refreshDevices() }
+                        Task { await store.refreshDevicesFromMenu() }
+                    }
+                }
+                if store.adbURL == nil {
+                    LabeledContent("Android devices need adb") {
+                        Button("Install adb…", systemImage: "arrow.down.circle", action: store.installAdb)
                     }
                 }
             }
@@ -28,17 +33,21 @@ struct MainWindow: View {
             }
 
             Section("Link and clipboard") {
-                HStack {
-                    Button("Open link in Safari", systemImage: "safari") {
-                        store.openClipboardLink(bundleID: "com.apple.mobilesafari", appName: "Safari")
+                if store.selectedDevice?.platform == .android {
+                    HStack {
+                        Button("Open link (default app)", systemImage: "link", action: openLinkInDefaultApp)
+                        Button("Open link in Chrome", systemImage: "globe", action: openLinkInChrome)
                     }
-                    Button("Open link in Shortcuts", systemImage: "square.stack.3d.up") {
-                        store.openClipboardLink(bundleID: "com.apple.shortcuts", appName: "Shortcuts")
+                    Button("Type Mac clipboard into focused field", systemImage: "keyboard", action: store.typeClipboardOnDevice)
+                } else {
+                    HStack {
+                        Button("Open link in Safari", systemImage: "safari", action: openLinkInSafari)
+                        Button("Open link in Shortcuts", systemImage: "square.stack.3d.up", action: openLinkInShortcuts)
                     }
-                }
-                HStack {
-                    Button("Mac → iPhone", systemImage: "arrow.down.doc", action: store.pushClipboardToDevice)
-                    Button("iPhone → Mac", systemImage: "arrow.up.doc", action: store.pullClipboardFromDevice)
+                    HStack {
+                        Button("Mac → iPhone", systemImage: "arrow.down.doc", action: store.pushClipboardToDevice)
+                        Button("iPhone → Mac", systemImage: "arrow.up.doc", action: store.pullClipboardFromDevice)
+                    }
                 }
             }
 
@@ -70,5 +79,21 @@ struct MainWindow: View {
         .formStyle(.grouped)
         .frame(width: 520, height: 640)
         .disabled(store.busyAction != nil)
+    }
+
+    private func openLinkInSafari() {
+        store.openClipboardLink(appID: "com.apple.mobilesafari", appName: "Safari")
+    }
+
+    private func openLinkInShortcuts() {
+        store.openClipboardLink(appID: "com.apple.shortcuts", appName: "Shortcuts")
+    }
+
+    private func openLinkInDefaultApp() {
+        store.openClipboardLink(appID: nil, appName: "the default app")
+    }
+
+    private func openLinkInChrome() {
+        store.openClipboardLink(appID: "com.android.chrome", appName: "Chrome")
     }
 }

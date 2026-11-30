@@ -8,8 +8,7 @@ struct DeviceBarApp: App {
         MenuBarExtra {
             MenuContent(store: store)
         } label: {
-            Image(nsImage: store.busyAction == nil ? MenuBarIcon.idle : MenuBarIcon.busy)
-                .task { await store.startAutoRefresh() }
+            MenuBarLabel(store: store)
         }
         .menuBarExtraStyle(.window)
 

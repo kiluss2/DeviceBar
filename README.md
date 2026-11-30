@@ -1,12 +1,19 @@
 # DeviceBar
 
-A macOS menu bar app for driving a connected iPhone through `xcrun devicectl`:
+A macOS menu bar app for driving a connected iPhone (through `xcrun devicectl`) or Android phone
+(through `adb`).
 
-- Pick the current iPhone and copy its name, iOS version and UDID
-- Take a screenshot (copy to clipboard and/or save to Downloads), shortcut ⌘S
-- Open the URL on the Mac clipboard in Safari or Shortcuts on the iPhone
-- Send the Mac clipboard (text or image) to the iPhone, or pull the iPhone clipboard back
-- Simulate a GPS location on the iPhone, or clear it
+| Action | iPhone | Android |
+|---|---|---|
+| Pick the current device, copy its name, OS version and id (UDID / serial) | yes | yes |
+| Screenshot (copy to clipboard and/or save to Downloads), shortcut ⌘S | yes | yes |
+| Open the URL on the Mac clipboard on the device | Safari or Shortcuts | default app or Chrome |
+| Send the Mac clipboard (text or image) to the device, or pull its clipboard back | yes | not yet |
+| Type the Mac clipboard (plain ASCII text) into the focused field | no | yes |
+| Simulate a GPS location, or clear it | yes | Android 12+ where the ROM lets adb mock location (not ColorOS 16); see the plan |
+
+Android clipboard sync and non-ASCII typing need a helper on the phone; see
+[docs/android-plan.md](docs/android-plan.md).
 
 The app lives in the menu bar only (no Dock icon). "Open DeviceBar Window…" opens a window with
 the same actions, editable coordinates and a log.
@@ -14,10 +21,19 @@ the same actions, editable coordinates and a log.
 ## Requirements
 
 - macOS 15 or later
-- Xcode 16 or later installed (DeviceBar calls `xcrun devicectl`, which ships with Xcode).
-  Command Line Tools alone are not enough.
-- An iPhone paired with this Mac, with Developer Mode on (Settings › Privacy & Security ›
-  Developer Mode). Some actions, such as location and clipboard, need the iPhone unlocked.
+- iPhone: Xcode 16 or later installed (DeviceBar calls `xcrun devicectl`, which ships with Xcode;
+  Command Line Tools alone are not enough). The iPhone is paired with this Mac with Developer Mode
+  on (Settings › Privacy & Security › Developer Mode). Some actions, such as location and clipboard,
+  need the iPhone unlocked.
+- Android: `adb` from Android SDK platform-tools, either through Android Studio
+  (`~/Library/Android/sdk/platform-tools/adb`) or `brew install --cask android-platform-tools`.
+  DeviceBar also looks in `$ANDROID_HOME` / `$ANDROID_SDK_ROOT` when started from a shell. Without
+  adb, the quick install asks whether to install it with Homebrew, and the menu shows **Install adb
+  for Android Devices…** (runs the same brew command, or opens the download page when there is no
+  Homebrew). DeviceBar does not bundle adb. On the
+  phone, turn on USB debugging (Settings › About phone › tap Build number 7 times, then Developer
+  options › USB debugging) and accept the "Allow USB debugging?" prompt. Emulators work too.
+- Without Xcode only Android devices are listed, and without adb only iPhones.
 
 ## Install
 
@@ -28,7 +44,8 @@ curl -fsSL https://raw.githubusercontent.com/kiluss2/DeviceBar/main/scripts/inst
 ```
 
 Downloads the latest release (`DeviceBar.dmg`), installs `~/Applications/DeviceBar.app` and opens
-it. Run the same line again to update. A file downloaded with `curl` is not marked as downloaded
+it. When adb is missing and Homebrew is there, it asks whether to install adb for Android devices
+(`DEVICEBAR_INSTALL_ADB=yes` or `no` answers without asking). Run the same line again to update. A file downloaded with `curl` is not marked as downloaded
 from the internet, so macOS opens the app without the "Apple could not verify…" prompt.
 
 Or download `DeviceBar.dmg` from the [Releases](https://github.com/kiluss2/DeviceBar/releases/latest)
@@ -44,7 +61,7 @@ curl -fsSL https://raw.githubusercontent.com/kiluss2/DeviceBar/main/scripts/unin
 
 1. Download `DeviceBar.dmg` (or build one yourself, see below) and open it.
 2. Drag **DeviceBar** onto **Applications**.
-3. Open DeviceBar from Applications. An iPhone icon appears in the menu bar.
+3. Open DeviceBar from Applications. A phone icon appears in the menu bar.
 
 The app is signed ad hoc, not with an Apple Developer ID, so on a Mac other than the one that
 built it macOS blocks the first launch ("Apple could not verify…"). To allow it, either:
@@ -75,10 +92,11 @@ publish it, attach it to a release; the quick install always takes the latest re
 `DeviceBar.dmg`:
 
 ```bash
-gh release create v0.3 build/DeviceBar.dmg --title "DeviceBar 0.3" --notes "..."
+gh release create v0.4 build/DeviceBar.dmg --title "DeviceBar 0.4" --notes "..."
 ```
 
-Both scripts need Xcode (Swift 6 toolchain). For development you can also run `swift run`.
+Both scripts need Xcode (Swift 6 toolchain). For development you can also run `swift run`, and
+`swift test` runs the unit tests.
 
 ## Start at login
 
